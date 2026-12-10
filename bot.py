@@ -180,7 +180,7 @@ def cmd_reset(message):
     save_data(db)
     bot.reply_to(message, "🔄 **Barcha ballar va jarimalar 0 ga tushirildi!** 🚀", parse_mode="Markdown")
 
-@bot.callback_query_handler(func=lambda call: call.data.startswith(("toggle_", "all_", "cheat_")))
+@bot.callback_query_handler(func=lambda call: call.data.startswith(("toggle_", "all_", "cheat_", "confirm_", "reject_")))
 def callback_handler(call):
     msg_id_str = str(call.message.message_id)
     user_name = call.from_user.first_name
@@ -207,24 +207,69 @@ def callback_handler(call):
         bot.answer_callback_query(call.id)
         return
 
-    if call.data.startswith("cheat_punish_"):
+     if call.data.startswith("cheat_punish_"):
         target_user = call.data.replace("cheat_punish_", "")
         if target_user == user_name:
             bot.answer_callback_query(call.id, "O‘zingizga o‘zingiz jarima bera olmaysiz 😂", show_alert=True)
             return
 
+        markup = InlineKeyboardMarkup()
+        markup.add(
+            InlineKeyboardButton(text="✅ Ha, tasdiqlayman (-3 ball)", callback_data=f"confirm_cheat_{target_user}_{user_name}"),
+            InlineKeyboardButton(text="❌ Tuhmat! (Shikoyatchiga -3 ball)", callback_data=f"reject_cheat_{user_name}")
+        )
+        bot.edit_message_text(
+            f"⚖️ **SUD JARAYONI BOSHLANDI!**\n\n🕵️‍♂️ **{user_name}**ning fikricha, **{target_user}** vazifani bajarmay yolg‘on belgilagan!\n\n👥 **3-ishtirokchi hukmi kutilmoqda:** Agar tasdiqlasangiz **{target_user}**dan **-3 ball** ayriladi, agar tuhmat bo‘lsa **{user_name}**ning o‘zi jarimaga tortiladi!",
+            call.message.chat.id,
+            call.message.message_id,
+            parse_mode="Markdown",
+            reply_markup=markup
+        )
+        bot.answer_callback_query(call.id, "3-ishtirokchi tasdig‘i kutilmoqda...")
+        return
+
+    if call.data.startswith("confirm_cheat_"):
+        parts = call.data.split("_")
+        target_user = parts[2]
+        accuser = parts[3]
+        if user_name in (target_user, accuser):
+            bot.answer_callback_query(call.id, "Faqat 3-ishtirokchi (xolis guvoh) tasdiqlashi mumkin!", show_alert=True)
+            return
+
+        random_titles = ["🤡 Cheater", "🎭 Hiylagar tulki", "🐢 Yalqov toshbaqa", "🤥 Pinokkio"]
+        chosen_title = random.choice(random_titles)
+
         db["scores"][target_user] = db["scores"].get(target_user, 0) - 3
         db["cheats"][target_user] = db["cheats"].get(target_user, 0) + 1
-        db["titles"][target_user] = "🤡 Cheater"
+        db["titles"][target_user] = chosen_title
         save_data(db)
 
         bot.edit_message_text(
-            f"🚨 **ADOLAT QAROR TOPDI!**\n\n🕵️‍♂️ **{user_name}** tomonidan **{target_user}** yolg‘on ishlatgani fosh qilindi!\n📉 Jarima: **-3 ball** (Hozirgi bali: **{db['scores'][target_user]}**)\n🏷 Yangi unvon: **🤡 Cheater**",
+            f"🚨 **ADOLAT QAROR TOPDI (2 OVOZ BILAN)!**\n\n🕵️‍♂️ **{accuser}** va **{user_name}** tomonidan **{target_user}**ning hiylasi fosh qilindi!\n📉 Jarima: **-3 ball** (Hozirgi bali: **{db['scores'][target_user]}**)\n🎲 Tasodifiy unvon: **{chosen_title}**",
             call.message.chat.id,
             call.message.message_id,
             parse_mode="Markdown"
         )
-        bot.answer_callback_query(call.id, "Jarima qo‘llandi!")
+        bot.answer_callback_query(call.id, "Jarima tasdiqlandi!")
+        return
+
+    if call.data.startswith("reject_cheat_"):
+        accuser = call.data.replace("reject_cheat_", "")
+        if user_name == accuser:
+            bot.answer_callback_query(call.id, "O‘z shikoyatingizni o‘zingiz rad eta olmaysiz 😂", show_alert=True)
+            return
+
+        db["scores"][accuser] = db["scores"].get(accuser, 0) - 3
+        db["titles"][accuser] = "🤥 Tuhmatchi"
+        save_data(db)
+
+        bot.edit_message_text(
+            f"🛡 **TUHMAT FOSH BO‘LDI!**\n\n❌ **{user_name}** bu ayblovni rad etdi! Yolg‘on shikoyat qilgani uchun **{accuser}**ning o‘zidan **-3 ball** ayrildi (Hozirgi bali: **{db['scores'][accuser]}**)!\n🏷 Yangi unvon: **🤥 Tuhmatchi**",
+            call.message.chat.id,
+            call.message.message_id,
+            parse_mode="Markdown"
+        )
+        bot.answer_callback_query(call.id, "Tuhmatchi jazolandi!")
         return
 
     msg_data = db["messages"][msg_id_str]
