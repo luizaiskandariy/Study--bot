@@ -207,7 +207,7 @@ def callback_handler(call):
         bot.answer_callback_query(call.id)
         return
 
-      if call.data == "active_vote":
+    if call.data == "active_vote":
         bot.answer_callback_query(
             call.id,
             "⚖️ Ovoz berish tartibi:\n1) Pastdagi '🚨 Cheaterni fosh qilish' tugmasini bosing (1/2 ovoz).\n2) Ayblovchi va ayblanuvchidan tashqari 3-ishtirokchi tasdiqlasa (2/2 ovoz), -3 ball ayriladi!",
