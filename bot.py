@@ -207,7 +207,7 @@ def callback_handler(call):
         bot.answer_callback_query(call.id)
         return
 
-     if call.data.startswith("cheat_punish_"):
+    if call.data.startswith("cheat_punish_"):
         target_user = call.data.replace("cheat_punish_", "")
         if target_user == user_name:
             bot.answer_callback_query(call.id, "O‘zingizga o‘zingiz jarima bera olmaysiz 😂", show_alert=True)
