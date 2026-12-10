@@ -207,6 +207,14 @@ def callback_handler(call):
         bot.answer_callback_query(call.id)
         return
 
+      if call.data == "active_vote":
+        bot.answer_callback_query(
+            call.id,
+            "⚖️ Ovoz berish tartibi:\n1) Pastdagi '🚨 Cheaterni fosh qilish' tugmasini bosing (1/2 ovoz).\n2) Ayblovchi va ayblanuvchidan tashqari 3-ishtirokchi tasdiqlasa (2/2 ovoz), -3 ball ayriladi!",
+            show_alert=True
+        )
+        return
+
     if call.data.startswith("cheat_punish_"):
         target_user = call.data.replace("cheat_punish_", "")
         if target_user == user_name:
@@ -215,17 +223,17 @@ def callback_handler(call):
 
         markup = InlineKeyboardMarkup()
         markup.add(
-            InlineKeyboardButton(text="✅ Ha, tasdiqlayman (-3 ball)", callback_data=f"confirm_cheat_{target_user}_{user_name}"),
-            InlineKeyboardButton(text="❌ Tuhmat! (Shikoyatchiga -3 ball)", callback_data=f"reject_cheat_{user_name}")
+            InlineKeyboardButton(text="✅ Tasdiqlayman (2/2 ovoz -> -3 ball)", callback_data=f"confirm_cheat_{target_user}_{user_name}"),
+            InlineKeyboardButton(text="❌ Tuhmat! (Shikoyatchiga -3 ball)", callback_data=f"reject_cheat_{target_user}_{user_name}")
         )
         bot.edit_message_text(
-            f"⚖️ **SUD JARAYONI BOSHLANDI!**\n\n🕵️‍♂️ **{user_name}**ning fikricha, **{target_user}** vazifani bajarmay yolg‘on belgilagan!\n\n👥 **3-ishtirokchi hukmi kutilmoqda:** Agar tasdiqlasangiz **{target_user}**dan **-3 ball** ayriladi, agar tuhmat bo‘lsa **{user_name}**ning o‘zi jarimaga tortiladi!",
+            f"⚖️ **SUD JARAYONI BOSHLANDI (1/2 OVOZ)!**\n\n🕵️‍♂️ **{user_name}**ning fikricha, **{target_user}** vazifani bajarmay yolg‘on belgilagan!\n\n🗳 **Xolis guvoh (3-ishtirokchi) ovozi kutilmoqda** (ayblovchi va ayblanuvchi ovoz bera olmaydi):\n• Tasdiqlansa (**2/2 ovoz**) — **{target_user}**dan **-3 ball** ayriladi.\n• Rad etilsa — **{user_name}**ning o‘zi jarimaga tortiladi!",
             call.message.chat.id,
             call.message.message_id,
             parse_mode="Markdown",
             reply_markup=markup
         )
-        bot.answer_callback_query(call.id, "3-ishtirokchi tasdig‘i kutilmoqda...")
+        bot.answer_callback_query(call.id, "1/2 ovoz berildi! Xolis guvohning ovozi kutilmoqda...")
         return
 
     if call.data.startswith("confirm_cheat_"):
@@ -233,7 +241,7 @@ def callback_handler(call):
         target_user = parts[2]
         accuser = parts[3]
         if user_name in (target_user, accuser):
-            bot.answer_callback_query(call.id, "Faqat 3-ishtirokchi (xolis guvoh) tasdiqlashi mumkin!", show_alert=True)
+            bot.answer_callback_query(call.id, "🚫 Ayblovchi va ayblanuvchi ovoz bera olmaydi! Faqat xolis guvoh hal qiladi.", show_alert=True)
             return
 
         random_titles = ["🤡 Cheater", "🎭 Hiylagar tulki", "🐢 Yalqov toshbaqa", "🤥 Pinokkio"]
@@ -245,18 +253,20 @@ def callback_handler(call):
         save_data(db)
 
         bot.edit_message_text(
-            f"🚨 **ADOLAT QAROR TOPDI (2 OVOZ BILAN)!**\n\n🕵️‍♂️ **{accuser}** va **{user_name}** tomonidan **{target_user}**ning hiylasi fosh qilindi!\n📉 Jarima: **-3 ball** (Hozirgi bali: **{db['scores'][target_user]}**)\n🎲 Tasodifiy unvon: **{chosen_title}**",
+            f"🚨 **ADOLAT QAROR TOPDI (2/2 OVOZ BILAN)!**\n\n🕵️‍♂️ **{accuser}** va **{user_name}** tomonidan **{target_user}**ning hiylasi fosh qilindi!\n📉 Jarima: **-3 ball** (Hozirgi bali: **{db['scores'][target_user]}**)\n🎲 Tasodifiy unvon: **{chosen_title}**",
             call.message.chat.id,
             call.message.message_id,
             parse_mode="Markdown"
         )
-        bot.answer_callback_query(call.id, "Jarima tasdiqlandi!")
+        bot.answer_callback_query(call.id, "2/2 ovoz to‘plandi! Jarima qo‘llandi!")
         return
 
     if call.data.startswith("reject_cheat_"):
-        accuser = call.data.replace("reject_cheat_", "")
-        if user_name == accuser:
-            bot.answer_callback_query(call.id, "O‘z shikoyatingizni o‘zingiz rad eta olmaysiz 😂", show_alert=True)
+        parts = call.data.split("_")
+        target_user = parts[2]
+        accuser = parts[3]
+        if user_name in (target_user, accuser):
+            bot.answer_callback_query(call.id, "🚫 Ayblovchi va ayblanuvchi ovoz bera olmaydi! Faqat xolis guvoh hal qiladi.", show_alert=True)
             return
 
         db["scores"][accuser] = db["scores"].get(accuser, 0) - 3
@@ -264,7 +274,7 @@ def callback_handler(call):
         save_data(db)
 
         bot.edit_message_text(
-            f"🛡 **TUHMAT FOSH BO‘LDI!**\n\n❌ **{user_name}** bu ayblovni rad etdi! Yolg‘on shikoyat qilgani uchun **{accuser}**ning o‘zidan **-3 ball** ayrildi (Hozirgi bali: **{db['scores'][accuser]}**)!\n🏷 Yangi unvon: **🤥 Tuhmatchi**",
+            f"🛡 **TUHMAT FOSH BO‘LDI!**\n\n❌ Xolis guvoh **{user_name}** bu ayblovni rad etdi! Yolg‘on shikoyat qilgani uchun **{accuser}**ning o‘zidan **-3 ball** ayrildi (Hozirgi bali: **{db['scores'][accuser]}**)!\n🏷 Yangi unvon: **🤥 Tuhmatchi**",
             call.message.chat.id,
             call.message.message_id,
             parse_mode="Markdown"
