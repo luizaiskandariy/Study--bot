@@ -21,10 +21,12 @@ UZ_TZ = timezone(timedelta(hours=5))
 
 TASKS = [
     "1. Two lessons daily (1 Eng, 1 Math)",
-    "2. 30 questions (R, W, Math)",
-    "3. Article 1",
-    "4. Old passage",
-    "5. 15 vocab - 1 day"
+    "2. 30 questions - Reading",
+    "3. 30 questions - Writing",
+    "4. 30 questions - Math",
+    "5. Article 1",
+    "6. Old passage",
+    "7. 15 vocab - 1 day"
 ]
 
 DATA_FILE = "study_data.json"
