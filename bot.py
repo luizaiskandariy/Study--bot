@@ -165,12 +165,20 @@ def cmd_calendar(message):
     text += f"{get_countdown()}\n\n"
     text += "Imtihongacha reja bo‘yicha jami:\n"
     text += f"📘 **{days_left * 2} ta** dars (Ingliz tili + Matematika)\n"
-    text += f"✍️ **{days_left * 30} ta** SAT test savoli\n"
+    text += f"✍️ **{days_left * 90} ta** SAT test savoli\n"
     text += f"📰 **{days_left} ta** ilmiy maqola (Article)\n"
     text += f"📖 **{days_left} ta** eski matn (Old passage)\n"
     text += f"🧠 **{days_left * 15} ta** yangi so‘z (Vocab)\n\n"
     text += "💪 *Har bir kun — 1400+ ball sari bitta qadam!*"
     bot.send_message(message.chat.id, text, parse_mode="Markdown")
+
+@bot.message_handler(commands=["reset"])
+def cmd_reset(message):
+    db["scores"] = {}
+    db["titles"] = {}
+    db["cheats"] = {}
+    save_data(db)
+    bot.reply_to(message, "🔄 **Barcha ballar va jarimalar 0 ga tushirildi!** 🚀", parse_mode="Markdown")
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith(("toggle_", "all_", "cheat_")))
 def callback_handler(call):
