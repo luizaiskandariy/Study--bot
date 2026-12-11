@@ -409,9 +409,9 @@ def home():
 def run_web():
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
-    def self_ping():
+def self_ping():
     # Bu yerga brauzeringizdagi "Study--bot - Web Service" oynasidan olingan aniq havolani yozing:
-    url = "https://onrender.com" 
+    url = "https://study-bot-lc5e.onrender.com" 
     while True:
         time.sleep(600)  # Har 10 daqiqada bir marta
         try:
