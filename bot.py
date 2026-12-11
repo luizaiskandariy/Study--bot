@@ -1,3 +1,4 @@
+import requests
 import telebot
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 from datetime import datetime, timezone, timedelta
@@ -408,10 +409,22 @@ def home():
 def run_web():
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
+    def self_ping():
+    # Bu yerga brauzeringizdagi "Study--bot - Web Service" oynasidan olingan aniq havolani yozing:
+    url = "https://onrender.com" 
+    while True:
+        time.sleep(600)  # Har 10 daqiqada bir marta
+        try:
+            requests.get(url)
+            print("Self-ping muvaffaqiyatli yuborildi!")
+        except Exception as e:
+            print("Self-ping xatosi:", e)
 
 
 threading.Thread(target=run_web, daemon=True).start()
 threading.Thread(target=auto_scheduler, daemon=True).start()
+threading.Thread(target=self_ping, daemon=True).start()
+
 
 print("Dangasalar taxtasi qo'shilgan Smart Study Bot ishga tushdi...")
 bot.infinity_polling()
