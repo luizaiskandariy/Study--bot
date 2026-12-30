@@ -16,6 +16,11 @@ TOKEN = "9247058256:AAFSXp_9cS7tRf5heYJWRRBuQeIB7CMEw8s"
 GROUP_ID = -1005815035916
 EXAM_DATE = "2027-03-06"
 # ==========================================
+MEMBERS = {
+    "Luiza": "@luiza_iskandariy"
+    "Teacher": "@halfbloodprince_8"
+    "Javohir": "@bozoraliyew"
+}
 
 bot = telebot.TeleBot(TOKEN)
 UZ_TZ = timezone(timedelta(hours=5))
@@ -31,15 +36,6 @@ TASKS = [
 ]
 
 DATA_FILE = "study_data.json"
-
-def load_data():
-    if os.path.exists(DATA_FILE):
-        try:
-            with open(DATA_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return {"scores": {}, "messages": {}, "titles": {}, "cheats": {}}
 
 def save_data(data):
     with open(DATA_FILE, "w", encoding="utf-8") as f:
@@ -336,6 +332,13 @@ def callback_handler(call):
 
     bot.answer_callback_query(call.id, action_text, show_alert=("📸" in action_text))
 
+@bot.message_handler(func=lambda m: True, content_types=["text", "photo"])
+def auto_register(message):
+    if message.from_user and not message.from_user.is_bot:
+        name = message.from_user.first_name
+        if name not in db["scores"]:
+            db["scores"][name] = 0
+            save_data(db)
 
 def auto_scheduler():
     last_morning = ""
@@ -360,26 +363,37 @@ def auto_scheduler():
 
         if now.hour == 22 and now.minute == 0 and last_evening != today:
             try:
-                scores = db.get("scores", {})
-                if scores:
-                    sorted_u = sorted(scores.items(), key=lambda x: x[1], reverse=True)
-                    winner = sorted_u[0][0]
-                    loser = sorted_u[-1][0]
+                today_counts = {u: 0 for u in db.get("scores", {})}
+                if db.get("messages"):
+                    last_msg_id = list(db["messages"].keys())[-1]
+                    last_msg = db["messages"][last_msg_id]
+                    for i in range(len(TASKS)):
+                        for u in last_msg.get(str(i), []):
+                            today_counts[u] = today_counts.get(u, 0) + 1
 
-                    db["titles"] = {}
-                    db["titles"][winner] = "🏆 Kun qahramoni"
-                    if winner != loser:
-                        db["titles"][loser] = "🐢 Kun dangasasi"
-                    save_data(db)
+                if not any(v > 0 for v in today_counts.values()):
+                    bot.send_message(
+                        GROUP_ID,
+                        "🌙 **KUNLIK SARHISOB (22:00)**\n\n😴 Bugun jamoaning birorta a'zosi vazifa belgilamadi! Ertaga 08:00 dan hamma ishga kirishsin! 💪",
+                        parse_mode="Markdown"
+                    )
+                else:
+                    sorted_u = sorted(today_counts.items(), key=lambda x: x[1], reverse=True)
+                    winner, win_c = sorted_u[0]
+                    loser, lose_c = sorted_u[-1]
 
+                    db["titles"] = {winner: "🏆 Kun qahramoni"}
                     msg = "🌙 **KUNLIK SARHISOB (22:00)**\n\n"
-                    msg += f"🏆 Bugunning qahramoni: **{winner}** (Tabriklaymiz, kuchli intizom!)\n"
-                    if winner != loser:
-                        msg += f"🐢 **Dangasalar taxtasi:** Bugun eng sust harakat qilgan ishtirokchi — **{loser}**! Ertaga o‘zingizni o‘nglamasangiz, kofe jarimasi yaqinlashmoqda ☕️"
+                    msg += f"🏆 Bugunning qahramoni: **{winner}** ({win_c} ta vazifa — kuchli intizom!)\n"
+                    if len(sorted_u) >= 2 and winner != loser and lose_c < win_c:
+                        db["titles"][loser] = "🐢 Kun dangasasi"
+                        msg += f"🐢 **Kun dangasasi:** Bugun eng kam ({lose_c} ta) vazifa bajargan ishtirokchi — **{loser}**! Ertaga o‘zingizni o‘nglamasangiz, kofe jarimasi yaqinlashmoqda ☕️"
+                    save_data(db)
                     bot.send_message(GROUP_ID, msg, parse_mode="Markdown")
                 last_evening = today
             except Exception as e:
                 print("Kechki xabar xatosi:", e)
+
 
         if now.weekday() == 6 and now.hour == 21 and now.minute == 0 and last_weekly != today:
             try:
