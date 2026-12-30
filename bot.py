@@ -119,6 +119,15 @@ def post_checklist(chat_id):
 def cmd_plan(message):
     post_checklist(message.chat.id)
 
+OWNER_ID = 123456789  # <-- @userinfobot dan olingan o'z raqamingizni yozing
+
+@bot.message_handler(func=lambda m: m.chat.type == "private" and m.from_user.id == OWNER_ID, content_types=["text", "photo", "voice", "video", "sticker"])
+def send_to_group_from_dm(message):
+    if message.text and message.text.startswith("/"):
+        return
+    bot.copy_message(GROUP_ID, message.chat.id, message.message_id)
+    bot.reply_to(message, "✅ Bot nomidan guruhga yuborildi!")
+
 @bot.message_handler(commands=["top", "stats"])
 def cmd_top(message):
     scores = db.get("scores", {})
