@@ -36,6 +36,17 @@ TASKS = [
 ]
 
 DATA_FILE = "study_data.json"
+def load_data():
+    data = {"scores": {}, "messages": {}, "titles": {}, "cheats": {}}
+    if os.path.exists(DATA_FILE):
+        try:
+            with open(DATA_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            pass
+    for member in MEMBERS:
+        data["scores"].setdefault(member, 13 if member == "Luiza" else 0)
+    return data
 
 def save_data(data):
     with open(DATA_FILE, "w", encoding="utf-8") as f:
