@@ -17,8 +17,8 @@ GROUP_ID = -1005815035916
 EXAM_DATE = "2027-03-06"
 # ==========================================
 MEMBERS = {
-    "Luiza": "@luiza_iskandariy"
-    "Teacher": "@halfbloodprince_8"
+    "Luiza": "@luiza_iskandariy",
+    "Teacher": "@halfbloodprince_8",
     "Javohir": "@bozoraliyew"
 }
 
