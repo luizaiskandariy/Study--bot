@@ -189,6 +189,15 @@ def cmd_calendar(message):
     text += "💪 *Har bir kun — 1400+ ball sari bitta qadam!*"
     bot.send_message(message.chat.id, text, parse_mode="Markdown")
 
+OWNER_ID = 5636306101
+
+@bot.message_handler(func=lambda m: m.chat.type == "private" and m.from_user.id == OWNER_ID, content_types=["text", "photo", "voice", "video", "sticker"])
+def send_to_group_from_dm(message):
+    if message.text and message.text.startswith("/"):
+        return
+    bot.copy_message(GROUP_ID, message.chat.id, message.message_id)
+    bot.reply_to(message, "✅ Bot nomidan guruhga yuborildi!")
+
 @bot.message_handler(commands=["reset"])
 def cmd_reset(message):
     db["scores"] = {}
